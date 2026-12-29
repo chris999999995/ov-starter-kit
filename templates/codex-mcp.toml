@@ -1,0 +1,19 @@
+# Codex CLI / ChatGPT App (Codex 模式) 的 OpenViking MCP 接入模板
+# 追加到 ~/.codex/config.toml 中，把 <YOUR_USER_KEY> 替换为你自己的 user key。
+
+[mcp_servers.openviking]
+# 若本机跑了 ov-door 本机入口，保持 127.0.0.1:1933 即可；
+# 若跨机直连常驻主机，改为 http://<主机私网IP>:1933/mcp。
+url = "http://127.0.0.1:1933/mcp"
+http_headers = { "Authorization" = "Bearer <YOUR_USER_KEY>", "X-OpenViking-Actor-Peer" = "codex" }
+enabled = true
+
+# 实战建议：跨网或笔记本合盖唤醒后私网重建可能需 10–40 秒，
+# 启动等待设为 90 秒（不要留默认 30 秒），可大幅减少冷启动丢失 MCP 工具。
+startup_timeout_sec = 90
+tool_timeout_sec = 120
+
+# 已知经验：
+# 1) 首次写入配置后的第一场会话可能未带出工具，重开一场会话即可
+# 2) 无头自动化场景需确认 MCP 调用的审批策略已放行
+# 3) 轮换 user key 后只需更新此处 Bearer 值

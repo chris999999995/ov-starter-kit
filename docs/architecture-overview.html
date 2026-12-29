@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenViking Starter Kit · Architecture Blueprint</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.08), transparent 42%),
+                  radial-gradient(circle at 82% 88%, rgba(167, 139, 250, 0.09), transparent 45%),
+                  #020617;
+      min-height: 100vh;
+      padding: 2rem 1.5rem 3rem;
+      color: #f8fafc;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .pulse-dot {
+      width: 11px;
+      height: 11px;
+      background: #34d399;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.2);
+      animation: pulse 2.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.48; transform: scale(0.92); }
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-left: 1.55rem;
+    }
+
+    .meta-badge {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+      background: rgba(12, 24, 44, 0.9);
+      border: 1px solid #1e3a5f;
+      border-radius: 999px;
+      padding: 0.4rem 0.95rem;
+      white-space: nowrap;
+    }
+
+    .diagram-container {
+      background: rgba(10, 19, 34, 0.72);
+      border-radius: 1.25rem;
+      border: 1px solid #1e293b;
+      padding: 1rem;
+      overflow-x: auto;
+      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.65);
+    }
+
+    .diagram-container svg {
+      width: 100%;
+      min-width: 920px;
+      height: auto;
+      display: block;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.15rem;
+      margin-top: 1.75rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.62);
+      border-radius: 0.9rem;
+      border: 1px solid #1e293b;
+      padding: 1.3rem 1.35rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .card-dot.violet { background: #a78bfa; box-shadow: 0 0 10px rgba(167, 139, 250, 0.6); }
+    .card-dot.emerald { background: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.6); }
+    .card-dot.rose { background: #fb7185; box-shadow: 0 0 10px rgba(251, 113, 133, 0.6); }
+
+    .card h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .card .card-tag {
+      margin-left: auto;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+
+    .card ul {
+      list-style: none;
+      color: #94a3b8;
+      font-size: 0.84rem;
+    }
+
+    .card li {
+      margin-bottom: 0.5rem;
+      padding-left: 0.95rem;
+      position: relative;
+    }
+
+    .card li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #475569;
+    }
+
+    .card code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.75);
+      padding: 0.08rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: #475569;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="header-row">
+          <div class="pulse-dot"></div>
+          <h1>OpenViking Starter Kit · System Architecture</h1>
+        </div>
+        <p class="subtitle">自托管统一记忆内核、跨设备缓存代理与云端受限 OAuth 网关蓝图</p>
+      </div>
+      <div class="meta-badge">OFFLINE BLUEPRINT · ZERO JS</div>
+    </header>
+
+    <section class="diagram-container" aria-label="System Architecture Diagram">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-label="OpenViking Starter Kit System Architecture">
+        <defs>
+          <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#050a12"/>
+            <stop offset="55%" stop-color="#07101d"/>
+            <stop offset="100%" stop-color="#0a1322"/>
+          </linearGradient>
+          <radialGradient id="glow-cyan" cx="16%" cy="24%" r="36%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="glow-violet" cx="66%" cy="46%" r="38%">
+            <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="glow-rose" cx="40%" cy="68%" r="30%">
+            <stop offset="0%" stop-color="#fb7185" stop-opacity="0.09"/>
+            <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="glow-emerald" cx="88%" cy="72%" r="30%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.09"/>
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="bp-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#132036" stroke-width="0.75"/>
+          </pattern>
+          <clipPath id="frame-clip">
+            <rect x="1" y="1" width="1198" height="678" rx="20"/>
+          </clipPath>
+          <marker id="arr-cyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#22d3ee"/>
+          </marker>
+          <marker id="arr-emerald" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#34d399"/>
+          </marker>
+          <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#fbbf24"/>
+          </marker>
+          <marker id="arr-rose" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#fb7185"/>
+          </marker>
+          <marker id="arr-violet" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#a78bfa"/>
+          </marker>
+          <marker id="arr-slate" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/>
+          </marker>
+          <marker id="arr-sky" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/>
+          </marker>
+          <style>
+            .sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Helvetica, Arial, sans-serif; }
+            .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+          </style>
+        </defs>
+
+        <g clip-path="url(#frame-clip)">
+          <rect width="1200" height="680" fill="url(#bg-grad)"/>
+          <rect width="1200" height="680" fill="url(#bp-grid)"/>
+          <rect width="1200" height="680" fill="url(#glow-cyan)"/>
+          <rect width="1200" height="680" fill="url(#glow-violet)"/>
+          <rect width="1200" height="680" fill="url(#glow-rose)"/>
+          <rect width="1200" height="680" fill="url(#glow-emerald)"/>
+        </g>
+
+        <rect x="0.75" y="0.75" width="1198.5" height="678.5" rx="20" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+        <g id="header">
+          <circle cx="42" cy="36" r="9" fill="#34d399" fill-opacity="0.18"/>
+          <circle cx="42" cy="36" r="4.5" fill="#34d399"/>
+          <text x="60" y="40" class="mono" font-size="13" font-weight="700" letter-spacing="1.2" fill="#f1f5f9">OPENVIKING STARTER KIT · SYSTEM ARCHITECTURE</text>
+          <rect x="816" y="22" width="352" height="28" rx="14" fill="#0c182c" stroke="#1e3a5f" stroke-width="1"/>
+          <text x="992" y="40" class="mono" font-size="10" font-weight="600" letter-spacing="0.9" fill="#7dd3fc" text-anchor="middle">SELF-HOSTED · SCOPED OAUTH · HYBRID RECALL</text>
+          <line x1="28" y1="66" x2="1172" y2="66" stroke="#16243b" stroke-width="1"/>
+        </g>
+
+        <g id="section-headers">
+          <text x="34" y="92" class="mono" font-size="10" font-weight="700" letter-spacing="1.1" fill="#64748b">01 · CLIENT TIERS</text>
+          <text x="282" y="92" class="sans" font-size="10.5" fill="#475569" text-anchor="end">多端接入层</text>
+          <text x="330" y="92" class="mono" font-size="10" font-weight="700" letter-spacing="1.1" fill="#64748b">02 · ACCESS &amp; SECURITY</text>
+          <text x="588" y="92" class="sans" font-size="10.5" fill="#475569" text-anchor="end">路由与边界</text>
+          <text x="638" y="92" class="mono" font-size="10" font-weight="700" letter-spacing="1.1" fill="#a78bfa">03 · MEMORY CORE</text>
+          <text x="920" y="92" class="sans" font-size="10.5" fill="#7c6ba8" text-anchor="end">统一记忆内核</text>
+          <text x="966" y="92" class="mono" font-size="10" font-weight="700" letter-spacing="1.1" fill="#64748b">04 · ENGINE &amp; LOOP</text>
+          <text x="1168" y="92" class="sans" font-size="10.5" fill="#475569" text-anchor="end">模型与守护</text>
+        </g>
+
+        <g id="connectors" fill="none" stroke-width="1.6">
+          <line x1="282" y1="158" x2="328" y2="158" stroke="#22d3ee" marker-end="url(#arr-cyan)"/>
+          <text x="305" y="150" class="mono" font-size="9" font-weight="600" fill="#67e8f9" text-anchor="middle">MCP</text>
+          <line x1="282" y1="252" x2="328" y2="252" stroke="#34d399" marker-end="url(#arr-emerald)"/>
+          <text x="305" y="244" class="mono" font-size="9" font-weight="600" fill="#6ee7b7" text-anchor="middle">MESH</text>
+          <line x1="282" y1="430" x2="334" y2="430" stroke="#fbbf24" stroke-dasharray="5,3" marker-end="url(#arr-amber)"/>
+          <text x="307" y="422" class="mono" font-size="9" font-weight="600" fill="#fcd34d" text-anchor="middle">HTTPS</text>
+          <line x1="588" y1="196" x2="634" y2="196" stroke="#94a3b8" marker-end="url(#arr-slate)"/>
+          <text x="611" y="188" class="mono" font-size="9" font-weight="600" fill="#cbd5e1" text-anchor="middle">LOCAL</text>
+          <line x1="576" y1="418" x2="634" y2="418" stroke="#fb7185" stroke-dasharray="5,3" marker-end="url(#arr-rose)"/>
+          <text x="611" y="409" class="mono" font-size="8" font-weight="600" fill="#fda4af" text-anchor="middle">SCOPED</text>
+          <line x1="922" y1="184" x2="962" y2="184" stroke="#a78bfa" marker-end="url(#arr-violet)"/>
+          <text x="943" y="176" class="mono" font-size="8" font-weight="600" fill="#c4b5fd" text-anchor="middle">EMBED</text>
+          <line x1="964" y1="216" x2="924" y2="216" stroke="#38bdf8" marker-end="url(#arr-sky)"/>
+          <text x="943" y="230" class="mono" font-size="8" font-weight="600" fill="#7dd3fc" text-anchor="middle">EXTRACT</text>
+          <line x1="964" y1="412" x2="924" y2="412" stroke="#34d399" stroke-dasharray="4,3" marker-end="url(#arr-emerald)"/>
+          <text x="943" y="404" class="mono" font-size="8" font-weight="600" fill="#6ee7b7" text-anchor="middle">PROBE</text>
+          <line x1="1066" y1="504" x2="1066" y2="528" stroke="#34d399" stroke-dasharray="4,3" marker-end="url(#arr-emerald)"/>
+          <line x1="779" y1="530" x2="779" y2="508" stroke="#34d399" stroke-dasharray="4,3" marker-end="url(#arr-emerald)"/>
+        </g>
+
+        <g id="zone-clients">
+          <rect x="32" y="108" width="250" height="98" rx="10" fill="#0c1424"/>
+          <rect x="32" y="108" width="250" height="98" rx="10" fill="rgba(8, 51, 68, 0.36)" stroke="#22d3ee" stroke-width="1.5"/>
+          <rect x="32" y="108" width="250" height="4" rx="2" fill="#22d3ee" fill-opacity="0.75"/>
+          <text x="48" y="132" class="sans" font-size="12.5" font-weight="700" fill="#f8fafc">Local Desktop &amp; CLI Agents</text>
+          <text x="48" y="150" class="sans" font-size="10.5" fill="#94a3b8">本机桌面与 CLI 助手</text>
+          <text x="48" y="170" class="mono" font-size="9.5" fill="#cbd5e1">Claude / Cursor / Codex / CLI</text>
+          <rect x="48" y="179" width="128" height="19" rx="5" fill="#082f49" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1"/>
+          <text x="112" y="192" class="mono" font-size="9" font-weight="600" fill="#67e8f9" text-anchor="middle">stdio &amp; HTTP MCP</text>
+
+          <rect x="32" y="226" width="250" height="122" rx="10" fill="#0c1424"/>
+          <rect x="32" y="226" width="250" height="122" rx="10" fill="rgba(6, 78, 59, 0.34)" stroke="#34d399" stroke-width="1.5"/>
+          <rect x="32" y="226" width="250" height="4" rx="2" fill="#34d399" fill-opacity="0.75"/>
+          <text x="48" y="250" class="sans" font-size="12.5" font-weight="700" fill="#f8fafc">Cross-Device Workstations</text>
+          <text x="48" y="268" class="sans" font-size="10.5" fill="#94a3b8">跨设备工作站</text>
+          <text x="48" y="289" class="mono" font-size="9.5" fill="#cbd5e1">Private Mesh / LAN</text>
+          <text x="48" y="307" class="mono" font-size="9.5" fill="#a7f3d0">ov_door Local Cache</text>
+          <rect x="48" y="317" width="164" height="20" rx="5" fill="#064e3b" stroke="#34d399" stroke-opacity="0.45" stroke-width="1"/>
+          <text x="130" y="330" class="mono" font-size="9" font-weight="600" fill="#6ee7b7" text-anchor="middle">ov-wait Slow-Link Retry</text>
+
+          <rect x="32" y="368" width="250" height="136" rx="10" fill="#0c1424"/>
+          <rect x="32" y="368" width="250" height="136" rx="10" fill="rgba(120, 53, 15, 0.28)" stroke="#fbbf24" stroke-width="1.5"/>
+          <rect x="32" y="368" width="250" height="4" rx="2" fill="#fbbf24" fill-opacity="0.75"/>
+          <text x="48" y="394" class="sans" font-size="12.5" font-weight="700" fill="#f8fafc">Cloud &amp; Mobile Agents</text>
+          <text x="48" y="413" class="sans" font-size="10.5" fill="#94a3b8">云端与远程助手</text>
+          <text x="48" y="436" class="mono" font-size="9.5" fill="#fde68a">Hosted Runners / Web Clients</text>
+          <text x="48" y="454" class="sans" font-size="10" fill="#cbd5e1">经公网 HTTPS 接入受限网关</text>
+          <rect x="48" y="468" width="214" height="22" rx="5" fill="#451a03" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="1"/>
+          <text x="155" y="482" class="mono" font-size="9" font-weight="600" fill="#fcd34d" text-anchor="middle">OAuth 2.0 PKCE + Scoped Token</text>
+        </g>
+
+        <g id="zone-access">
+          <rect x="330" y="108" width="258" height="174" rx="10" fill="#0c1424"/>
+          <rect x="330" y="108" width="258" height="174" rx="10" fill="rgba(30, 41, 59, 0.48)" stroke="#64748b" stroke-width="1.5"/>
+          <text x="346" y="132" class="sans" font-size="12.5" font-weight="700" fill="#f8fafc">Local Loopback &amp; Near Proxy</text>
+          <text x="346" y="150" class="sans" font-size="10.5" fill="#94a3b8">本机回环入口与近端压缩代理</text>
+          <rect x="344" y="164" width="230" height="48" rx="7" fill="#0b1322" stroke="#334155" stroke-width="1"/>
+          <text x="356" y="183" class="mono" font-size="10.5" font-weight="700" fill="#e2e8f0">127.0.0.1:1933 Default</text>
+          <text x="356" y="201" class="sans" font-size="10" fill="#94a3b8">原生端口默认仅听本机 · 公网零裸露</text>
+          <rect x="344" y="222" width="230" height="48" rx="7" fill="#081a1b" stroke="#34d399" stroke-opacity="0.45" stroke-width="1"/>
+          <text x="356" y="241" class="mono" font-size="10.5" font-weight="700" fill="#6ee7b7">ov_near.py Proxy</text>
+          <text x="356" y="259" class="sans" font-size="10" fill="#cbd5e1">摘要裁剪 · 响应带宽压缩</text>
+
+          <rect x="326" y="302" width="260" height="202" rx="12" fill="rgba(136, 19, 55, 0.14)" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="6,4"/>
+          <rect x="336" y="293" width="206" height="18" rx="4" fill="#0a1120"/>
+          <text x="342" y="306" class="mono" font-size="9.2" font-weight="700" letter-spacing="0.5" fill="#fb7185">SECURITY BOUNDARY · gateway/</text>
+
+          <rect x="336" y="320" width="240" height="172" rx="10" fill="#0c1424"/>
+          <rect x="336" y="320" width="240" height="172" rx="10" fill="rgba(136, 19, 55, 0.34)" stroke="#fb7185" stroke-width="1.5"/>
+          <text x="348" y="344" class="sans" font-size="12" font-weight="700" fill="#fff1f2">Restricted Cloud OAuth Gateway</text>
+          <text x="348" y="362" class="sans" font-size="10" fill="#fda4af">受限云端最小权限网关 · 单主库隔离</text>
+
+          <rect x="348" y="374" width="104" height="26" rx="5" fill="#1e0d19" stroke="#fb7185" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="400" y="391" class="mono" font-size="9" font-weight="600" fill="#fecdd3" text-anchor="middle">OAuth 2.0 Auth</text>
+          <rect x="460" y="374" width="104" height="26" rx="5" fill="#1e0d19" stroke="#fb7185" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="512" y="391" class="mono" font-size="9" font-weight="600" fill="#fecdd3" text-anchor="middle">Path Allowlist</text>
+          <rect x="348" y="408" width="104" height="26" rx="5" fill="#1e0d19" stroke="#fb7185" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="400" y="425" class="mono" font-size="9" font-weight="600" fill="#fecdd3" text-anchor="middle">Conditional Write</text>
+          <rect x="460" y="408" width="104" height="26" rx="5" fill="#1e0d19" stroke="#fb7185" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="512" y="425" class="mono" font-size="9" font-weight="600" fill="#fecdd3" text-anchor="middle">Artifact Drop</text>
+
+          <rect x="348" y="446" width="216" height="32" rx="6" fill="#3b071b" stroke="#fb7185" stroke-width="1.1"/>
+          <text x="456" y="466" class="mono" font-size="10" font-weight="700" fill="#fda4af" text-anchor="middle">✕  Private Domain Blocked</text>
+        </g>
+
+        <g id="zone-memory-core">
+          <rect x="636" y="108" width="286" height="396" rx="14" fill="#0c1424"/>
+          <rect x="636" y="108" width="286" height="396" rx="14" fill="rgba(76, 29, 149, 0.22)" stroke="#a78bfa" stroke-width="1.75"/>
+
+          <rect x="650" y="120" width="76" height="22" rx="6" fill="#2e1065" stroke="#a78bfa" stroke-width="1"/>
+          <text x="688" y="135" class="mono" font-size="10" font-weight="700" fill="#ddd6fe" text-anchor="middle">viking://</text>
+          <text x="736" y="135" class="sans" font-size="12.5" font-weight="700" fill="#f5f3ff">Unified Memory Core</text>
+
+          <rect x="650" y="152" width="258" height="72" rx="8" fill="#0c1424"/>
+          <rect x="650" y="152" width="258" height="72" rx="8" fill="rgba(88, 28, 135, 0.28)" stroke="#a78bfa" stroke-opacity="0.7" stroke-width="1.2"/>
+          <text x="664" y="173" class="sans" font-size="12" font-weight="700" fill="#f8fafc">00-Index &amp; Governance Rules</text>
+          <text x="664" y="191" class="mono" font-size="9.5" fill="#c4b5fd">rules/</text>
+          <text x="664" y="210" class="sans" font-size="10" fill="#cbd5e1">唯一规则正本与跨助手协作契约</text>
+
+          <rect x="650" y="234" width="258" height="74" rx="8" fill="#0c1424"/>
+          <rect x="650" y="234" width="258" height="74" rx="8" fill="rgba(88, 28, 135, 0.34)" stroke="#c084fc" stroke-width="1.35"/>
+          <text x="664" y="255" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Active Truth Cards</text>
+          <text x="664" y="273" class="mono" font-size="9.2" fill="#e9d5ff">memories/entities &amp; preferences</text>
+          <text x="664" y="294" class="sans" font-size="10" fill="#ddd6fe">status=current 现行真值卡优先命中</text>
+
+          <rect x="650" y="318" width="258" height="74" rx="8" fill="#0c1424"/>
+          <rect x="650" y="318" width="258" height="74" rx="8" fill="rgba(88, 28, 135, 0.28)" stroke="#a78bfa" stroke-opacity="0.7" stroke-width="1.2"/>
+          <text x="664" y="339" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Immutable Event Timeline</text>
+          <text x="664" y="357" class="mono" font-size="9.2" fill="#c4b5fd">memories/events/YYYY/MM/DD</text>
+          <text x="664" y="378" class="sans" font-size="10" fill="#cbd5e1">近 7 日流水窗口 + 写后回读核验</text>
+
+          <rect x="650" y="402" width="258" height="68" rx="8" fill="#0c1424"/>
+          <rect x="650" y="402" width="258" height="68" rx="8" fill="rgba(88, 28, 135, 0.24)" stroke="#a78bfa" stroke-opacity="0.65" stroke-width="1.2"/>
+          <text x="664" y="423" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Versioned Agent Skills</text>
+          <text x="664" y="441" class="mono" font-size="9.5" fill="#c4b5fd">skills/</text>
+          <text x="664" y="459" class="sans" font-size="10" fill="#cbd5e1">跨助手复用技能包与标准模板</text>
+
+          <text x="779" y="492" class="mono" font-size="9.2" font-weight="600" fill="#c4b5fd" text-anchor="middle">HYBRID RECALL · status=current + 7D EVENTS</text>
+        </g>
+
+        <g id="zone-engine-loop">
+          <rect x="964" y="108" width="204" height="176" rx="10" fill="#0c1424"/>
+          <rect x="964" y="108" width="204" height="176" rx="10" fill="rgba(12, 74, 110, 0.30)" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="978" y="131" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Embedding &amp;</text>
+          <text x="978" y="148" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Extraction Engine</text>
+          <text x="978" y="166" class="sans" font-size="10" fill="#94a3b8">本地检索与提炼模型</text>
+
+          <rect x="978" y="178" width="176" height="44" rx="6" fill="#09192b" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+          <text x="988" y="196" class="mono" font-size="10" font-weight="700" fill="#7dd3fc">Local Ollama</text>
+          <text x="988" y="213" class="mono" font-size="8.8" fill="#cbd5e1">bge-m3 · Intent SFT</text>
+
+          <rect x="978" y="230" width="176" height="44" rx="6" fill="#0b1322" stroke="#475569" stroke-width="1"/>
+          <text x="988" y="248" class="mono" font-size="9.5" font-weight="700" fill="#e2e8f0">OpenAI-Compatible API</text>
+          <text x="988" y="265" class="sans" font-size="9.5" fill="#94a3b8">按范围配置的记忆提炼</text>
+
+          <rect x="964" y="308" width="204" height="196" rx="10" fill="#0c1424"/>
+          <rect x="964" y="308" width="204" height="196" rx="10" fill="rgba(6, 78, 59, 0.34)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="978" y="332" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Verification &amp;</text>
+          <text x="978" y="349" class="sans" font-size="12" font-weight="700" fill="#f8fafc">Recovery Suite</text>
+          <text x="978" y="367" class="sans" font-size="10" fill="#a7f3d0">端到端验证与恢复演练</text>
+
+          <rect x="978" y="380" width="176" height="32" rx="6" fill="#062823" stroke="#34d399" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="988" y="395" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">verify.sh</text>
+          <text x="988" y="407" class="sans" font-size="9" fill="#cbd5e1">健康 · 检索 · 写回读探针</text>
+
+          <rect x="978" y="419" width="176" height="32" rx="6" fill="#062823" stroke="#34d399" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="988" y="434" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">recall_exam.py</text>
+          <text x="988" y="446" class="sans" font-size="9" fill="#cbd5e1">召回考卷与来源核验</text>
+
+          <rect x="978" y="458" width="176" height="34" rx="6" fill="#062823" stroke="#34d399" stroke-opacity="0.4" stroke-width="1"/>
+          <text x="988" y="473" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">Isolated Recovery</text>
+          <text x="988" y="486" class="sans" font-size="9" fill="#cbd5e1">隔离目录备份恢复演练</text>
+        </g>
+
+        <g id="reliability-loop">
+          <rect x="32" y="530" width="1136" height="54" rx="10" fill="#0c1424"/>
+          <rect x="32" y="530" width="1136" height="54" rx="10" fill="rgba(6, 78, 59, 0.16)" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="6,4"/>
+          <text x="50" y="553" class="mono" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="#34d399">RELIABILITY LOOP</text>
+          <text x="50" y="571" class="sans" font-size="10" fill="#94a3b8">可靠性治理闭环</text>
+
+          <rect x="196" y="542" width="218" height="30" rx="6" fill="#091524" stroke="#1e3a5f" stroke-width="1"/>
+          <text x="305" y="561" class="sans" font-size="10.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">① 写入后强制回读核验</text>
+          <line x1="418" y1="557" x2="438" y2="557" stroke="#34d399" stroke-width="1.3" marker-end="url(#arr-emerald)"/>
+
+          <rect x="444" y="542" width="222" height="30" rx="6" fill="#091524" stroke="#3b2768" stroke-width="1"/>
+          <text x="555" y="561" class="sans" font-size="10.5" font-weight="600" fill="#e9d5ff" text-anchor="middle">② 现行卡 + 近 7 日混合检索</text>
+          <line x1="670" y1="557" x2="690" y2="557" stroke="#34d399" stroke-width="1.3" marker-end="url(#arr-emerald)"/>
+
+          <rect x="696" y="542" width="216" height="30" rx="6" fill="#091524" stroke="#164e4a" stroke-width="1"/>
+          <text x="804" y="561" class="sans" font-size="10.5" font-weight="600" fill="#a7f3d0" text-anchor="middle">③ 慢网退避等待 · 禁跳过硬猜</text>
+          <line x1="916" y1="557" x2="936" y2="557" stroke="#34d399" stroke-width="1.3" marker-end="url(#arr-emerald)"/>
+
+          <rect x="942" y="542" width="210" height="30" rx="6" fill="#091524" stroke="#164e4a" stroke-width="1"/>
+          <text x="1047" y="561" class="sans" font-size="10.5" font-weight="600" fill="#a7f3d0" text-anchor="middle">④ 考卷校验 + 隔离恢复演练</text>
+        </g>
+
+        <g id="legend">
+          <rect x="74" y="612" width="1052" height="42" rx="10" fill="#08101e" stroke="#18263d" stroke-width="1"/>
+          <rect x="104" y="627" width="16" height="11" rx="3" fill="rgba(8, 51, 68, 0.55)" stroke="#22d3ee" stroke-width="1.5"/>
+          <text x="128" y="637" class="sans" font-size="11" fill="#cbd5e1">多端接入层 (Client Tiers)</text>
+          <rect x="330" y="627" width="16" height="11" rx="3" fill="rgba(136, 19, 55, 0.35)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="354" y="637" class="sans" font-size="11" fill="#cbd5e1">云端安全边界 (OAuth Gateway)</text>
+          <rect x="592" y="627" width="16" height="11" rx="3" fill="rgba(76, 29, 149, 0.45)" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="616" y="637" class="sans" font-size="11" fill="#cbd5e1">viking:// 记忆内核 (Memory Core)</text>
+          <rect x="866" y="627" width="16" height="11" rx="3" fill="rgba(6, 78, 59, 0.45)" stroke="#34d399" stroke-width="1.5"/>
+          <text x="890" y="637" class="sans" font-size="11" fill="#cbd5e1">缓存与可靠性闭环 (Cache &amp; Verify)</text>
+        </g>
+      </svg>
+    </section>
+
+    <section class="cards" aria-label="Core Architectural Mechanisms">
+      <article class="card">
+        <div class="card-header">
+          <div class="card-dot violet"></div>
+          <h2>现行卡与近 7 日混合检索</h2>
+          <span class="card-tag">HYBRID RECALL</span>
+        </div>
+        <ul>
+          <li>用 <code>status=current</code> 标记有效项目卡与偏好卡，让长期有效决定在语义检索中稳定优先命中。</li>
+          <li>同步扫描 <code>memories/events/YYYY/MM/DD</code> 近 7 日流水窗口，避免刚发生的进展被旧摘要掩盖。</li>
+          <li>所有规则与记录写入后强制回读核验原文、路径与日期，配合 <code>recall_exam.py</code> 定期回归。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h2>跨设备本地缓存与慢网等待</h2>
+          <span class="card-tag">RESILIENCE</span>
+        </div>
+        <ul>
+          <li>主机侧 <code>ov_near.py</code> 按需裁剪摘要并压缩响应，显著降低跨网延迟与流量开销。</li>
+          <li>工作站侧 <code>ov_door.py</code> 提供本机回环入口与只读离线缓存，读取缓存时核对记录更新时间。</li>
+          <li>跨网抖动或超时时通过 <code>scripts/ov-wait.sh</code> 退避重试，严禁静默跳过记忆层硬猜结论。</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <div class="card-dot rose"></div>
+          <h2>云端 OAuth 最小权限网关</h2>
+          <span class="card-tag">SECURITY</span>
+        </div>
+        <ul>
+          <li>采用单用户主库 + 受限网关架构，替代多账户重复拷贝，避免规则与项目卡在多副本间漂移。</li>
+          <li><code>gateway/</code> 提供 OAuth 2.0 PKCE 授权、路径白名单、私域关键词硬拒绝与单客户端即时吊销。</li>
+          <li>通过 <code>ov_conditional_write.py</code> 基线版本比对防并发覆盖，成品文件经 <code>artifacts.py</code> 受控交付。</li>
+        </ul>
+      </article>
+    </section>
+
+    <footer class="footer">
+      OpenViking Starter Kit v2.4.0 · Self-Hosted Shared Memory, Governance Rules &amp; Scoped OAuth Gateway
+    </footer>
+  </div>
+</body>
+</html>

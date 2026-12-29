@@ -1,0 +1,48 @@
+{
+  "embedding": {
+    "dense": {
+      "provider": "ollama",
+      "api_base": "http://localhost:11434/v1",
+      "api_key": "ollama",
+      "model": "bge-m3",
+      "dimension": 1024,
+      "input": "text"
+    }
+  },
+  "vlm": {
+    "provider": "openai",
+    "api_base": "https://api.deepseek.com/v1",
+    "api_key": "<YOUR_VLM_API_KEY>",
+    "model": "deepseek-flash",
+    "max_retries": 3,
+    "extra_request_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  },
+  "query_planner": {
+    "provider": "litellm",
+    "model": "ollama/guoxuter/ov_intent_analysis_sft:v7_q8",
+    "api_base": "http://127.0.0.1:11434",
+    "temperature": 0.0,
+    "timeout": 60,
+    "extra_request_body": {
+      "think": false
+    }
+  },
+  "storage": {
+    "workspace": "./data"
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 1933,
+    "auth_mode": "api_key",
+    "root_api_key": "<YOUR_ROOT_KEY>",
+    "user_config_defaults": {
+      "memory_policy": {
+        "memory_types": ["entities", "events"]
+      }
+    }
+  }
+}

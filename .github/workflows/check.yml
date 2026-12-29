@@ -1,0 +1,27 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r gateway/requirements.txt
+      - name: Check documentation, gateway and deployment
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/check.sh 2>&1 | tee "$RUNNER_TEMP/check.log"
+      - name: Identify failed tests
+        if: failure()
+        run: |
+          if test -f "$RUNNER_TEMP/check.log"; then
+            sed -nE 's/^(FAIL|ERROR): ([a-zA-Z0-9_]+).*/::error::Failed test: \2/p; s/^([a-zA-Z]+Error):.*/::error::Exception: \1/p' "$RUNNER_TEMP/check.log"
+          fi
